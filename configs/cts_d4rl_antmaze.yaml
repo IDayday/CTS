@@ -1,0 +1,89 @@
+algorithm: CTS-D4RL-v0
+env_name: antmaze-medium-play-v2
+seed: 0
+device: cuda:0
+output_root: runs/cts_v0
+
+data:
+  calibration_split: 0.10
+  validation_split: 0.10
+  max_trajectories: null
+  goal_indices: [0, 1]
+  normalize_obs: true
+
+model:
+  hidden_dims: [512, 512, 512]
+  ensemble_size: 3
+  activation: relu
+  dropout: 0.0
+
+distance_train:
+  total_steps: 300000
+  warmup_steps_before_cts_backup: 50000
+  batch_size: 256
+  cts_batch_size: 256
+  lr: 0.0003
+  weight_decay: 0.00001
+  grad_clip_norm: 10.0
+  max_pair_horizon: 1000
+  horizon_clip: 1000.0
+  cts_backup_weight: 1.0
+  target_tau: 0.005
+  calibration_interval: 25000
+  log_interval: 1000
+  checkpoint_interval: 50000
+  chunk_size: 65536
+  loss: huber
+
+bc_train:
+  enabled: true
+  total_steps: 150000
+  batch_size: 512
+  lr: 0.0003
+  weight_decay: 0.000001
+  max_subgoal_horizon: 20
+  grad_clip_norm: 10.0
+  log_interval: 1000
+  checkpoint_interval: 50000
+
+knn:
+  candidate_pool_size: 100000
+  arrival_ref_size: 200000
+  arrival_neighbor_k: 32
+  arrival_min_support: 8
+  arrival_radius_quantile: 0.95
+  feature_indices: null
+  backend: auto
+  chunk_size: 4096
+  cache: true
+
+cts:
+  confidence_delta: 0.10
+  candidate_num_M_train: 32
+  candidate_num_M_eval: 128
+  arrival_risk: cvar
+  cvar_quantile: 0.80
+  composition_calibration: true
+  search_correction: empirical
+  hmax_certification: true
+  fallback_to_goal: true
+
+calibration:
+  num_pairs: 50000
+  num_triplets: 50000
+  num_search_pairs: 20000
+  search_candidate_M: 32
+
+diagnostics:
+  enabled: true
+  num_batches: 32
+  batch_size: 256
+  variants: [pointwise, tube, calibrated_pointwise, full]
+
+rollout:
+  enabled: false
+  episodes: 20
+  max_episode_steps: 1000
+  replan_interval: 10
+  success_threshold: 0.5
+  variants: [direct, pointwise, full]

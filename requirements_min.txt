@@ -1,0 +1,10 @@
+# User said a base D4RL env is already configured. Install only missing packages.
+torch
+numpy
+gym
+d4rl
+pyyaml
+scikit-learn
+# Optional but recommended for faster kNN on large replay buffers:
+# faiss-cpu
+# faiss-gpu
